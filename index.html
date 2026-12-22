@@ -2,512 +2,1043 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SYSTEM // Awakening Window</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>SYSTEM // Player Interface</title>
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;500;600;700&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg: #03060e;
-      --panel: rgba(6, 18, 38, 0.90);
-      --cyan: #38bdf8;
-      --cyan-dim: rgba(56, 189, 248, 0.25);
-      --red: #ef4444;
-      --red-dim: rgba(239, 68, 68, 0.25);
-      --green: #10b981;
-      --text: #e2e8f0;
-      --muted: #7dd3fc;
+      --bg-dark: #020813;
+      --panel-bg: rgba(5, 16, 36, 0.92);
+      --primary: #00E5FF;
+      --primary-dim: rgba(0, 229, 255, 0.32);
+      --primary-soft: rgba(0, 119, 182, 0.16);
+      --text-main: #FFFFFF;
+      --text-sub: #A5D8FF;
+      --danger: #FF2A2A;
+      --danger-glow: rgba(255, 42, 42, 0.65);
+      --success: #00FF9D;
     }
-    * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
     body {
-      margin: 0;
-      background:
-        radial-gradient(circle at 50% 0%, rgba(14, 116, 144, 0.28) 0%, transparent 55%),
-        linear-gradient(180deg, #040914 0%, var(--bg) 100%);
-      color: var(--text);
+      background: radial-gradient(circle at 50% 35%, #071e3d 0%, #01040a 100%);
+      color: var(--text-main);
+      font-family: 'Rajdhani', sans-serif;
       min-height: 100vh;
-      padding: 14px;
-    }
-    body.penalty-mode {
-      --cyan: #ef4444;
-      --cyan-dim: rgba(239, 68, 68, 0.35);
-      --muted: #fca5a5;
-      background:
-        radial-gradient(circle at 50% 0%, rgba(185, 28, 28, 0.32) 0%, transparent 55%),
-        linear-gradient(180deg, #120407 0%, var(--bg) 100%);
-    }
-    .wrap { max-width: 500px; margin: 0 auto; }
-
-    /* Hologram Window */
-    .sys-window {
-      position: relative;
-      background: var(--panel);
-      border: 1.5px solid var(--cyan);
-      box-shadow: 0 0 22px var(--cyan-dim), inset 0 0 18px rgba(56, 189, 248, 0.08);
-      border-radius: 6px;
-      padding: 16px;
-      margin-bottom: 14px;
-    }
-    .sys-window::before, .sys-window::after {
-      content: "";
-      position: absolute;
-      width: 12px; height: 12px;
-      border-color: #fff;
-      border-style: solid;
-    }
-    .sys-window::before { top: -2px; left: -2px; border-width: 2px 0 0 2px; }
-    .sys-window::after { bottom: -2px; right: -2px; border-width: 0 2px 2px 0; }
-
-    .sys-header {
       display: flex;
-      justify-content: space-between;
+      flex-direction: column;
       align-items: center;
-      border-bottom: 1px solid var(--cyan-dim);
-      padding-bottom: 8px;
-      margin-bottom: 12px;
-    }
-    .notif {
-      font-size: 12px;
-      font-weight: 800;
-      letter-spacing: 2px;
-      color: var(--cyan);
-      text-transform: uppercase;
-    }
-    .rank-tag {
-      border: 1px solid var(--cyan);
-      background: rgba(56, 189, 248, 0.14);
-      color: #fff;
-      padding: 3px 10px;
-      font-size: 12px;
-      font-weight: 800;
-      letter-spacing: 1px;
+      justify-content: flex-start;
+      padding: 14px 12px 44px;
+      overflow-x: hidden;
     }
 
-    /* Stats */
-    .stat-row {
+    body::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background: repeating-linear-gradient(
+        0deg,
+        rgba(0, 229, 255, 0.025) 0px,
+        rgba(0, 229, 255, 0.025) 1px,
+        transparent 1px,
+        transparent 3px
+      );
+      pointer-events: none;
+      z-index: 999;
+    }
+
+    /* Top Nav Bar */
+    .nav-tabs {
+      width: 100%;
+      max-width: 460px;
       display: grid;
       grid-template-columns: repeat(4, 1fr);
       gap: 6px;
-      text-align: center;
       margin-bottom: 12px;
+      z-index: 10;
     }
-    .stat {
-      border: 1px solid var(--cyan-dim);
-      background: rgba(2, 8, 20, 0.7);
-      padding: 8px 4px;
-    }
-    .stat-v { font-size: 17px; font-weight: 800; color: #fff; }
-    .stat-k { font-size: 9px; color: var(--muted); letter-spacing: 1px; margin-top: 2px; }
 
-    .bar-bg {
-      height: 9px;
-      background: #020617;
-      border: 1px solid var(--cyan-dim);
-      overflow: hidden;
+    .nav-btn {
+      background: rgba(5, 16, 36, 0.85);
+      border: 1px solid var(--primary-dim);
+      color: var(--text-sub);
+      font-family: 'Chakra Petch', sans-serif;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      padding: 10px 2px;
+      cursor: pointer;
+      text-transform: uppercase;
+      transition: all 0.15s ease;
+    }
+
+    .nav-btn.active, .nav-btn:hover {
+      border-color: var(--primary);
+      color: var(--text-main);
+      background: rgba(0, 229, 255, 0.14);
+      box-shadow: 0 0 10px var(--primary-dim);
+    }
+
+    /* Main System Window */
+    .system-window {
+      position: relative;
+      width: 100%;
+      max-width: 460px;
+      background: var(--panel-bg);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--primary);
+      box-shadow:
+        0 0 22px rgba(0, 229, 255, 0.42),
+        inset 0 0 30px rgba(0, 119, 182, 0.35);
+      padding: 20px 16px;
+      clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+      animation: unfoldSystem 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    .system-window::before {
+      content: "";
+      position: absolute;
+      inset: 4px;
+      border: 1px solid var(--primary-dim);
+      pointer-events: none;
+    }
+
+    body.penalty {
+      --primary: #FF2A2A;
+      --primary-dim: rgba(255, 42, 42, 0.35);
+      --primary-soft: rgba(255, 42, 42, 0.12);
+    }
+    body.penalty .system-window {
+      box-shadow:
+        0 0 24px rgba(255, 42, 42, 0.55),
+        inset 0 0 32px rgba(255, 0, 0, 0.25);
+    }
+
+    @keyframes unfoldSystem {
+      0% { transform: scaleY(0.02); opacity: 0; }
+      35% { transform: scaleY(0.02); opacity: 1; }
+      100% { transform: scaleY(1); opacity: 1; }
+    }
+
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      border-bottom: 1px solid var(--primary-dim);
+      padding-bottom: 10px;
+      margin-bottom: 14px;
+    }
+
+    .header-icon {
+      width: 24px;
+      height: 24px;
+      border: 2px solid var(--primary);
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-family: 'Chakra Petch', sans-serif;
+      font-weight: 700;
+      font-size: 14px;
+      color: var(--primary);
+      box-shadow: 0 0 8px var(--primary);
+    }
+
+    .header-title {
+      font-family: 'Chakra Petch', sans-serif;
+      font-size: 1.18rem;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      text-shadow: 0 0 10px var(--primary-dim);
+    }
+
+    .subtitle {
+      text-align: center;
+      color: var(--text-sub);
+      font-size: 0.94rem;
+      letter-spacing: 0.05em;
+      margin-bottom: 4px;
+    }
+
+    .streak-pill {
+      text-align: center;
+      font-family: 'Chakra Petch', sans-serif;
+      font-size: 0.78rem;
+      letter-spacing: 0.14em;
+      color: var(--success);
+      margin-bottom: 6px;
+    }
+
+    .divider-label {
+      text-align: center;
+      font-family: 'Chakra Petch', sans-serif;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.2em;
+      color: var(--primary);
+      margin: 12px 0 10px;
+      text-transform: uppercase;
+      background: linear-gradient(90deg, transparent, var(--primary-dim), transparent);
+      padding: 4px 0;
+    }
+
+    .view { display: none; }
+    .view.active { display: block; }
+
+    /* Task Rows */
+    .task-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .task-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 12px;
+      background: var(--primary-soft);
+      border: 1px solid rgba(0, 229, 255, 0.22);
+      cursor: pointer;
+      transition: all 0.15s ease;
+      user-select: none;
+    }
+    body.penalty .task-item { border-color: rgba(255, 42, 42, 0.35); }
+    .task-item:hover {
+      border-color: var(--primary);
+      background: rgba(0, 229, 255, 0.18);
+    }
+    .task-item.completed {
+      border-color: var(--success);
+      opacity: 0.8;
+    }
+    .task-item.completed .task-name {
+      text-decoration: line-through;
+      color: var(--success);
+    }
+    .task-name {
+      font-size: 1rem;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+    }
+    .task-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .task-status {
+      font-size: 0.72rem;
+      letter-spacing: 0.05em;
+      color: var(--text-sub);
+      text-transform: uppercase;
+    }
+    .task-progress {
+      font-family: 'Chakra Petch', sans-serif;
+      font-variant-numeric: tabular-nums;
+      font-weight: 700;
+      color: var(--primary);
+      font-size: 0.92rem;
+    }
+    .task-item.completed .task-progress,
+    .task-item.completed .task-status { color: var(--success); }
+
+    /* Timer */
+    .timer-box {
+      text-align: center;
+      margin: 12px 0;
+      padding: 8px 0;
+      border-top: 1px solid var(--primary-dim);
+      border-bottom: 1px solid var(--primary-dim);
+    }
+    .timer-label {
+      font-size: 0.72rem;
+      letter-spacing: 0.18em;
+      color: var(--text-sub);
+    }
+    .timer-value {
+      font-family: 'Chakra Petch', sans-serif;
+      font-variant-numeric: tabular-nums;
+      font-size: 1.4rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-shadow: 0 0 8px var(--primary-dim);
+    }
+
+    .warning {
+      font-size: 0.82rem;
+      text-align: center;
+      line-height: 1.38;
+      color: #DCEAF7;
+      margin-bottom: 14px;
+    }
+    .warning span {
+      color: var(--danger);
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-shadow: 0 0 8px var(--danger-glow);
+    }
+
+    /* Status Window */
+    .status-top {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px 14px;
+      margin-bottom: 12px;
+      font-size: 0.95rem;
+    }
+    .status-row span.label {
+      color: var(--text-sub);
+      font-size: 0.74rem;
+      letter-spacing: 0.12em;
+      display: block;
+    }
+    .status-row span.val {
+      font-family: 'Chakra Petch', sans-serif;
+      font-variant-numeric: tabular-nums;
+      font-weight: 700;
+      font-size: 1.05rem;
+    }
+    .bars-box {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      margin-bottom: 14px;
+      padding: 10px 0;
+      border-top: 1px solid var(--primary-dim);
+      border-bottom: 1px solid var(--primary-dim);
+    }
+    .bar-head {
+      display: flex;
+      justify-content: space-between;
+      font-family: 'Chakra Petch', sans-serif;
+      font-variant-numeric: tabular-nums;
+      font-size: 0.8rem;
+      margin-bottom: 3px;
+    }
+    .bar-track {
+      width: 100%;
+      height: 8px;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid var(--primary-dim);
     }
     .bar-fill {
       height: 100%;
-      width: 0%;
-      background: linear-gradient(90deg, #0284c7, var(--cyan));
-      box-shadow: 0 0 10px var(--cyan);
+      background: var(--primary);
+      box-shadow: 0 0 8px var(--primary);
       transition: width 0.3s ease;
     }
-    .bar-meta {
-      display: flex;
-      justify-content: space-between;
-      font-size: 10px;
-      color: var(--muted);
-      margin-top: 5px;
-      letter-spacing: 0.5px;
-    }
+    .bar-fill.hp { background: #00E5FF; }
+    .bar-fill.mp { background: #0099FF; }
+    .bar-fill.xp { background: #00FF9D; box-shadow: 0 0 8px #00FF9D; }
 
-    /* Penalty Box */
-    .penalty-box {
-      display: none;
-      border: 1.5px solid var(--red);
-      background: rgba(127, 29, 29, 0.25);
-      padding: 12px;
+    .stats-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
       margin-bottom: 12px;
     }
-    .penalty-box.show { display: block; }
-    .penalty-title { color: #fca5a5; font-size: 12px; font-weight: 800; letter-spacing: 1.5px; }
-    .penalty-desc { font-size: 13px; margin: 6px 0 10px; color: #fff; }
-
-    /* Buttons & Inputs */
-    .btn {
-      background: transparent;
-      border: 1px solid var(--cyan);
-      color: var(--cyan);
-      padding: 6px 10px;
-      font-size: 11px;
+    .stat-card {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 10px;
+      background: var(--primary-soft);
+      border: 1px solid var(--primary-dim);
+    }
+    .stat-name {
+      font-family: 'Chakra Petch', sans-serif;
       font-weight: 700;
-      letter-spacing: 0.8px;
-      cursor: pointer;
+      font-size: 0.88rem;
+      color: var(--text-sub);
     }
-    .btn-primary {
-      background: var(--cyan);
-      color: #020617;
-      border: none;
-      padding: 8px 12px;
-      font-size: 12px;
-      font-weight: 800;
-      cursor: pointer;
-      letter-spacing: 0.6px;
-    }
-    .btn-del {
-      background: transparent;
-      border: 1px solid rgba(255,255,255,0.2);
-      color: #94a3b8;
-      padding: 3px 7px;
-      font-size: 10px;
-      cursor: pointer;
-      margin-left: 6px;
-    }
-    .btn-del.ready { border-color: var(--green); color: var(--green); }
-
-    .pin-row, .add-box {
-      display: none;
-      gap: 6px;
-      margin-bottom: 10px;
-      flex-wrap: wrap;
-    }
-    .pin-row.show, .add-box.show { display: flex; }
-    input, select {
-      background: #020817;
-      border: 1px solid var(--cyan-dim);
-      color: #fff;
-      padding: 8px;
-      font-size: 12px;
-      outline: none;
-      flex: 1;
-      min-width: 110px;
-    }
-
-    /* Quest List */
-    .quest {
+    .stat-right {
       display: flex;
       align-items: center;
-      gap: 10px;
-      border: 1px solid var(--cyan-dim);
-      background: rgba(2, 10, 24, 0.72);
-      padding: 10px;
-      margin-bottom: 7px;
+      gap: 6px;
+      font-family: 'Chakra Petch', sans-serif;
+      font-variant-numeric: tabular-nums;
+      font-weight: 700;
+    }
+    .stat-plus {
+      width: 22px;
+      height: 22px;
+      background: transparent;
+      border: 1px solid var(--primary);
+      color: var(--primary);
+      font-weight: 700;
       cursor: pointer;
     }
-    .quest.done {
-      border-color: var(--green);
-      background: rgba(16, 185, 129, 0.09);
+    .stat-plus:hover { background: var(--primary); color: var(--bg-dark); }
+    .stat-plus:disabled { opacity: 0.25; cursor: not-allowed; }
+    .points-left {
+      text-align: right;
+      font-family: 'Chakra Petch', sans-serif;
+      font-size: 0.82rem;
+      color: var(--text-sub);
     }
-    .q-check {
-      width: 18px; height: 18px;
-      border: 1.5px solid var(--cyan);
-      display: flex; align-items: center; justify-content: center;
-      font-size: 12px; font-weight: 900; color: #020617;
-      flex-shrink: 0;
-    }
-    .quest.done .q-check { background: var(--green); border-color: var(--green); }
-    .q-main { flex: 1; }
-    .q-title { font-size: 13px; font-weight: 600; color: #fff; }
-    .q-sub { font-size: 10px; color: var(--muted); margin-top: 2px; }
-    .q-xp { font-size: 11px; color: var(--cyan); font-weight: 700; white-space: nowrap; }
+    .points-left strong { color: var(--success); }
 
-    .metrics-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
-    .m-lbl { font-size: 9px; color: var(--muted); letter-spacing: 1px; display: block; margin-bottom: 3px; }
-    .toast {
-      position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%);
-      background: #020817; border: 1px solid var(--cyan); color: #fff;
-      padding: 9px 16px; font-size: 12px; font-weight: 700; display: none;
-      box-shadow: 0 0 18px var(--cyan-dim); z-index: 99;
+    /* Forms & Lists */
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .sys-input {
+      width: 100%;
+      background: rgba(2, 10, 24, 0.9);
+      border: 1px solid var(--primary-dim);
+      color: var(--text-main);
+      padding: 9px 10px;
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 1rem;
+      outline: none;
+    }
+    .sys-input:focus { border-color: var(--primary); }
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .edit-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 10px;
+      background: var(--primary-soft);
+      border: 1px solid var(--primary-dim);
+      margin-bottom: 6px;
+      font-size: 0.92rem;
+    }
+    .del-btn {
+      background: transparent;
+      border: 1px solid var(--danger);
+      color: var(--danger);
+      padding: 2px 8px;
+      font-family: 'Chakra Petch', sans-serif;
+      font-size: 0.72rem;
+      cursor: pointer;
+    }
+
+    /* Vault */
+    .vault-card {
+      background: var(--primary-soft);
+      border: 1px solid var(--primary-dim);
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      font-size: 0.92rem;
+      line-height: 1.4;
+    }
+    .vault-card strong {
+      color: var(--primary);
+      font-family: 'Chakra Petch', sans-serif;
+      font-size: 0.82rem;
+      letter-spacing: 0.08em;
+      display: block;
+      margin-bottom: 2px;
+    }
+
+    /* Buttons */
+    .actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .btn {
+      flex: 1;
+      background: transparent;
+      border: 1px solid var(--primary);
+      color: var(--text-main);
+      font-family: 'Chakra Petch', sans-serif;
+      font-weight: 700;
+      font-size: 0.76rem;
+      letter-spacing: 0.12em;
+      padding: 10px 6px;
+      cursor: pointer;
+      text-transform: uppercase;
+      transition: all 0.15s ease;
+    }
+    .btn:hover {
+      background: var(--primary);
+      color: var(--bg-dark);
+      box-shadow: 0 0 12px var(--primary);
+    }
+
+    /* Notification Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(1, 5, 12, 0.8);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 1000;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-box {
+      width: 100%;
+      max-width: 360px;
+      background: var(--panel-bg);
+      border: 1px solid var(--primary);
+      box-shadow: 0 0 24px var(--primary-dim);
+      padding: 20px 16px;
+      text-align: center;
+      animation: unfoldSystem 0.25s ease-out forwards;
+    }
+    .modal-msg {
+      margin: 12px 0 18px;
+      font-size: 1rem;
+      line-height: 1.4;
+      color: var(--text-sub);
     }
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <!-- STATUS WINDOW -->
-    <div class="sys-window">
-      <div class="sys-header">
-        <div class="notif" id="topAlert">[NOTIFICATION] STATUS</div>
-        <div class="rank-tag" id="rankBadge">RANK E</div>
+
+  <!-- Navigation Tabs -->
+  <div class="nav-tabs">
+    <button class="nav-btn active" onclick="switchView('quest', this)">Quest</button>
+    <button class="nav-btn" onclick="switchView('status', this)">Status</button>
+    <button class="nav-btn" onclick="switchView('editor', this)">+ Missions</button>
+    <button class="nav-btn" onclick="switchView('vault', this)">Vault</button>
+  </div>
+
+  <!-- Main Window -->
+  <div class="system-window">
+    <div class="header">
+      <div class="header-icon">!</div>
+      <div class="header-title" id="headerTitle">QUEST INFO</div>
+    </div>
+
+    <!-- 1. QUEST INFO VIEW (STEALTH MODE) -->
+    <div id="view-quest" class="view active">
+      <div class="subtitle" id="questTitleDisplay">[Daily Quest: Preparation to Become Powerful]</div>
+      <div class="streak-pill" id="streakDisplay">STREAK: 0 DAYS | LIFETIME CLEAR: 0</div>
+      <div class="divider-label">Goal</div>
+
+      <div class="task-list" id="taskList"></div>
+
+      <div class="timer-box">
+        <div class="timer-label">TIME REMAINING</div>
+        <div class="timer-value" id="countdown">00:00:00</div>
       </div>
 
-      <div class="stat-row">
-        <div class="stat"><div class="stat-v" id="lvlVal">1</div><div class="stat-k">LEVEL</div></div>
-        <div class="stat"><div class="stat-v" id="strVal">10</div><div class="stat-k">STR</div></div>
-        <div class="stat"><div class="stat-v" id="streakVal">0</div><div class="stat-k">STREAK</div></div>
-        <div class="stat"><div class="stat-v" id="idxVal">5.0</div><div class="stat-k">INDEX</div></div>
+      <div class="warning">
+        <span>WARNING!</span> If the daily quest remains incomplete, penalties will be given accordingly.
       </div>
 
-      <div class="bar-bg"><div class="bar-fill" id="xpFill"></div></div>
-      <div class="bar-meta">
-        <span id="xpText">0 / 250 XP</span>
-        <span id="dayPct">0% DAILY QUEST</span>
+      <div class="actions">
+        <button class="btn" onclick="togglePenalty()">Penalty Mode</button>
+        <button class="btn" onclick="resetDay()">Reset Day</button>
       </div>
     </div>
 
-    <!-- PENALTY WINDOW (Triggers Automatically on Missed Day) -->
-    <div class="penalty-box" id="penaltyBox">
-      <div class="penalty-title">[WARNING] PENALTY QUEST ACTIVE</div>
-      <div class="penalty-desc" id="penaltyTask">Yesterday fell below 60%. Clear Penalty: 50 Bodyweight Squats + 15 min extra incline walk to restore normal System status.</div>
-      <button class="btn-primary" style="background:#ef4444;color:#fff" onclick="clearPenalty()">COMPLETE PENALTY</button>
+    <!-- 2. STATUS VIEW -->
+    <div id="view-status" class="view">
+      <div class="status-top">
+        <div class="status-row">
+          <span class="label">NAME</span>
+          <span class="val" id="pName">PLAYER</span>
+        </div>
+        <div class="status-row">
+          <span class="label">LEVEL</span>
+          <span class="val" id="pLevel">1</span>
+        </div>
+        <div class="status-row">
+          <span class="label">JOB</span>
+          <span class="val" id="pJob">HUNTER</span>
+        </div>
+        <div class="status-row">
+          <span class="label">RANK</span>
+          <span class="val" id="pTitle">E-RANK</span>
+        </div>
+      </div>
+
+      <div class="bars-box">
+        <div>
+          <div class="bar-head"><span>HP</span><span id="hpText">100 / 100</span></div>
+          <div class="bar-track"><div class="bar-fill hp" id="hpBar" style="width:100%"></div></div>
+        </div>
+        <div>
+          <div class="bar-head"><span>MP</span><span id="mpText">10 / 10</span></div>
+          <div class="bar-track"><div class="bar-fill mp" id="mpBar" style="width:100%"></div></div>
+        </div>
+        <div>
+          <div class="bar-head"><span>XP</span><span id="xpText">0 / 100</span></div>
+          <div class="bar-track"><div class="bar-fill xp" id="xpBar" style="width:0%"></div></div>
+        </div>
+        <div class="bar-head" style="margin-top:4px;"><span>LIFETIME XP</span><span id="lifetimeXpText">0</span></div>
+        <div class="bar-head"><span>FATIGUE</span><span id="fatigueText">0</span></div>
+      </div>
+
+      <div class="divider-label">Ability Stats</div>
+      <div class="stats-grid" id="statsGrid"></div>
+      <div class="points-left">Remaining Ability Points: <strong id="pPoints">0</strong></div>
     </div>
 
-    <!-- DAILY QUESTS -->
-    <div class="sys-window">
-      <div class="sys-header">
-        <div class="notif">DAILY QUEST: BECOME STRONG</div>
-        <button class="btn" id="vaultBtn" onclick="togglePinRow()">LOCKED • PIN</button>
+    <!-- 3. MISSION EDITOR VIEW -->
+    <div id="view-editor" class="view">
+      <div class="divider-label">Add New Mission</div>
+      <div class="form-group">
+        <input type="text" id="newTaskName" class="sys-input" placeholder="Mission Name (e.g. Solve 30 PYQs)" />
+        <div class="form-row">
+          <input type="number" id="newTaskTarget" class="sys-input" placeholder="Target (e.g. 30)" min="1" />
+          <input type="number" id="newTaskStep" class="sys-input" placeholder="Tap Step (e.g. 5)" min="1" />
+        </div>
+        <button class="btn" onclick="addTask()">[ + Add Mission ]</button>
       </div>
 
-      <div class="pin-row" id="pinRow">
-        <input type="password" id="pinInput" inputmode="numeric" maxlength="6" placeholder="Enter PIN (2027)" />
-        <button class="btn-primary" onclick="unlockVault()">ENTER</button>
+      <div class="divider-label">Player Profile</div>
+      <div class="form-group">
+        <input type="text" id="editName" class="sys-input" placeholder="Player Name" />
+        <input type="text" id="editJob" class="sys-input" placeholder="Job / Role" />
+        <input type="text" id="editQuestTitle" class="sys-input" placeholder="Quest Title" />
+        <button class="btn" onclick="saveProfile()">[ Save Profile ]</button>
       </div>
 
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-        <span style="font-size:10px;color:var(--muted)" id="modeLabel">STEALTH MODE: Codenames active</span>
-        <button class="btn" onclick="toggleAddBox()">+ NEW GOAL</button>
-      </div>
-
-      <div class="add-box" id="addBox">
-        <input type="text" id="newCode" placeholder="Stealth Codename (e.g. Protocol Z)" />
-        <input type="text" id="newReal" placeholder="Actual Mission (hidden behind PIN)" />
-        <input type="number" id="newXp" placeholder="XP (30)" value="30" style="max-width:75px" />
-        <button class="btn-primary" onclick="addCustomQuest()">ADD</button>
-      </div>
-
-      <div id="questList"></div>
+      <div class="divider-label">Active Missions (Safe Delete)</div>
+      <div id="editorList"></div>
     </div>
 
-    <!-- INBODY & PHYSICAL METRICS -->
-    <div class="sys-window">
-      <div class="sys-header">
-        <div class="notif">PLAYER METRICS</div>
-        <span style="font-size:10px;color:var(--muted)">TARGET: 15% BF • 90/100</span>
+    <!-- 4. PIN-PROTECTED VAULT VIEW -->
+    <div id="view-vault" class="view">
+      <!-- Locked State -->
+      <div id="vaultLocked">
+        <div class="divider-label">Restricted Access</div>
+        <p class="subtitle" style="margin-bottom:14px;">Enter PIN to decode protocols & manage backups.</p>
+        <div class="form-group">
+          <input type="password" id="pinInput" class="sys-input" placeholder="Enter PIN (default: 2027)" inputmode="numeric" />
+          <button class="btn" onclick="unlockVault()">[ Unlock Vault ]</button>
+        </div>
       </div>
-      <div class="metrics-grid">
-        <div><label class="m-lbl">WEIGHT (KG)</label><input type="number" step="0.1" id="mWeight" /></div>
-        <div><label class="m-lbl">BODY FAT (%)</label><input type="number" step="0.1" id="mFat" /></div>
-        <div><label class="m-lbl">MUSCLE (KG)</label><input type="number" step="0.1" id="mMuscle" /></div>
-        <div><label class="m-lbl">CLARITY / 100</label><input type="number" id="mClarity" /></div>
+
+      <!-- Unlocked State -->
+      <div id="vaultUnlocked" style="display:none;">
+        <div class="divider-label">Decoded Protocol Stack</div>
+        <div class="vault-card"><strong>PROTOCOL ALPHA (AM)</strong>Himalaya Purifying Neem Face Wash → Simple / Ponds Moisturizer → Re'equil Ultra Matte SPF 50.</div>
+        <div class="vault-card"><strong>PROTOCOL BETA (PM)</strong>Himalaya Neem Wash → Moisturizer → Adaferin 0.1% (night) + Vaseline lip seal.</div>
+        <div class="vault-card"><strong>PHASE 2 (FROM FEB 1)</strong>Add Aziderm 10% (spots/tone) & Cotaryl Cream 12% (Urea + Lactic Acid for knees/elbows).</div>
+
+        <div class="divider-label">Security (Change PIN)</div>
+        <div class="form-group">
+          <input type="password" id="newPinInput" class="sys-input" placeholder="New Custom PIN (4+ digits/chars)" />
+          <button class="btn" onclick="changePin()">[ Save Custom PIN ]</button>
+        </div>
+
+        <div class="divider-label">4-Year Backup & Restore</div>
+        <div class="actions">
+          <button class="btn" onclick="exportBackup()">Export JSON</button>
+          <button class="btn" onclick="document.getElementById('importFile').click()">Import JSON</button>
+          <input type="file" id="importFile" accept=".json" style="display:none" onchange="importBackup(event)" />
+        </div>
+
+        <div class="actions" style="margin-top:12px;">
+          <button class="btn" onclick="lockVault()">[ Lock Vault ]</button>
+        </div>
       </div>
-      <button class="btn-primary" style="width:100%" onclick="saveMetrics()">UPDATE RECORD</button>
     </div>
   </div>
 
-  <div class="toast" id="toast"></div>
+  <!-- NOTIFICATION POP-UP MODAL -->
+  <div class="modal-backdrop" id="notifModal">
+    <div class="modal-box">
+      <div class="header" style="margin-bottom:8px;">
+        <div class="header-icon">!</div>
+        <div class="header-title" style="font-size:1.05rem;">NOTIFICATION</div>
+      </div>
+      <div class="modal-msg" id="notifMsg"></div>
+      <div class="actions">
+        <button class="btn" onclick="closeModal()">[ ACCEPT ]</button>
+      </div>
+    </div>
+  </div>
 
   <script>
-    const VAULT_PIN = "2027";
-    const KEY = "jinwoo_system_v2";
+    const STORAGE_KEY = "solo_awakening_lifetime_v1";
 
-    const DEFAULT_QUESTS = [
-      { id: "q1", xp: 25, code: "Protocol Alpha-1", real: "AM: Himalaya Neem Face Wash + Moisturizer", cat: "SKIN" },
-      { id: "q2", xp: 30, code: "Protocol Alpha-2", real: "AM (Feb 1+): Aziderm 10% Gel (pea-sized)", cat: "SKIN" },
-      { id: "q3", xp: 30, code: "Thermal Shield", real: "AM: Re'equil SPF 50 (face, lip border, hands)", cat: "SHIELD" },
-      { id: "q4", xp: 55, code: "Combat Training", real: "5-Day Gym Split (Lats, Delts, Upper Chest) + 15m walk", cat: "BODY" },
-      { id: "q5", xp: 35, code: "Fuel Quota", real: "95-105g Protein + 1,850-1,950 kcal", cat: "FUEL" },
-      { id: "q6", xp: 15, code: "Posture Alignment", real: "Back straight + chin tuck check (5'7 presence)", cat: "FORM" },
-      { id: "q7", xp: 30, code: "Protocol Omega-1", real: "PM: Face Wash + Adaferin 0.1% + Moisturizer", cat: "SKIN" },
-      { id: "q8", xp: 20, code: "Seal Barrier", real: "PM: Brush teeth, dry lips, thick Vaseline on corners", cat: "LIP" },
-      { id: "q9", xp: 25, code: "Zone Repair", real: "PM (Feb 1+): Cotaryl 12% Urea (knees/elbows, no scrub)", cat: "ZONE" },
-      { id: "q10", xp: 20, code: "Blade & Taper Check", real: "Grooming: 2.5mm beardstache / U-neckline / clean hair", cat: "GROOM" },
-      { id: "q11", xp: 25, code: "Recovery Cycle", real: "7.5-8 hrs uninterrupted sleep", cat: "REST" }
-    ];
-
-    let unlocked = false;
-    let state = load();
-
-    function today() { return new Date().toISOString().slice(0, 10); }
-    function yesterday() { return new Date(Date.now() - 86400000).toISOString().slice(0, 10); }
-
-    function load() {
+    function playPing(freq = 880) {
       try {
-        const s = JSON.parse(localStorage.getItem(KEY));
-        if (s && s.quests) return s;
-      } catch {}
-      return {
-        xp: 0,
-        streak: 0,
-        lastActiveDay: today(),
-        penaltyActive: false,
-        completed: {},
-        quests: DEFAULT_QUESTS,
-        metrics: { weight: 52.7, fat: 22.1, muscle: 22.4, clarity: 68 }
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(freq, ctx.currentTime);
+        gain.gain.setValueAtTime(0.06, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.18);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.18);
+      } catch (e) {}
+    }
+
+    const defaultState = {
+      name: "PLAYER",
+      job: "HUNTER",
+      questTitle: "[Daily Quest: Preparation to Become Powerful]",
+      vaultPin: "2027",
+      // Lifetime fields — NEVER reset by Reset Day or mission deletion
+      level: 1,
+      xp: 0,
+      xpMax: 100,
+      lifetimeXP: 0,
+      points: 3,
+      streak: 0,
+      totalDaysCleared: 0,
+      totalQuestsCompleted: 0,
+      fatigue: 0,
+      lastDate: new Date().toISOString().slice(0, 10),
+      stats: { STR: 10, AGI: 10, VIT: 10, INT: 10, PER: 10 },
+      tasks: [
+        { name: "Protocol Alpha (AM)", current: 0, target: 1, step: 1 },
+        { name: "Protocol Beta (PM)", current: 0, target: 1, step: 1 },
+        { name: "Strength Protocol (Reps)", current: 0, target: 100, step: 25 },
+        { name: "Cardio / Steps (km)", current: 0, target: 6, step: 2 }
+      ],
+      dailyClaimed: false
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(defaultState);
+        const parsed = JSON.parse(raw);
+        return { ...structuredClone(defaultState), ...parsed, stats: { ...defaultState.stats, ...(parsed.stats || {}) } };
+      } catch (e) {
+        return structuredClone(defaultState);
+      }
+    }
+
+    let state = loadState();
+    let vaultOpen = false;
+
+    function save() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function getRank(lvl) {
+      if (lvl >= 1000) return "MONARCH";
+      if (lvl >= 100) return "S-RANK";
+      if (lvl >= 60) return "A-RANK";
+      if (lvl >= 35) return "B-RANK";
+      if (lvl >= 20) return "C-RANK";
+      if (lvl >= 10) return "D-RANK";
+      return "E-RANK";
+    }
+
+    function getXpNeeded(lvl) {
+      // Smooth uncapped curve so Level 1000+ never overflows
+      return 100 + Math.floor((lvl - 1) * 20);
+    }
+
+    function showNotif(msg) {
+      playPing(980);
+      document.getElementById("notifMsg").textContent = msg;
+      document.getElementById("notifModal").classList.add("open");
+    }
+
+    function closeModal() {
+      playPing(620);
+      document.getElementById("notifModal").classList.remove("open");
+    }
+
+    function switchView(name, btn) {
+      playPing(740);
+      document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+      document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+      document.getElementById("view-" + name).classList.add("active");
+      btn.classList.add("active");
+
+      const titles = {
+        quest: document.body.classList.contains("penalty") ? "PENALTY QUEST" : "QUEST INFO",
+        status: "STATUS",
+        editor: "SYSTEM CONFIG",
+        vault: vaultOpen ? "VAULT [UNLOCKED]" : "VAULT [LOCKED]"
       };
+      document.getElementById("headerTitle").textContent = titles[name];
+      if (name === "status") renderStatus();
+      if (name === "editor") renderEditor();
     }
 
-    function save() { localStorage.setItem(KEY, JSON.stringify(state)); }
-
-    function showToast(msg) {
-      const t = document.getElementById("toast");
-      t.textContent = msg;
-      t.style.display = "block";
-      setTimeout(() => t.style.display = "none", 2200);
+    function grantXP(amount) {
+      state.xp += amount;
+      state.lifetimeXP += amount;
+      let leveled = false;
+      while (state.xp >= state.xpMax) {
+        state.xp -= state.xpMax;
+        state.level += 1;
+        state.xpMax = getXpNeeded(state.level);
+        state.points += 3;
+        leveled = true;
+      }
+      if (leveled) {
+        showNotif(`[LEVEL UP! Current Level: ${state.level} (${getRank(state.level)}). +3 Ability Points granted.]`);
+      }
     }
 
-    // Check if yesterday missed (<60%) -> trigger Penalty Mode
-    (function checkDayRollover() {
-      const t = today();
-      if (state.lastActiveDay && state.lastActiveDay !== t) {
-        const yMap = state.completed[state.lastActiveDay] || {};
-        const doneY = Object.keys(yMap).length;
-        const pctY = state.quests.length ? (doneY / state.quests.length) : 1;
-        if (pctY < 0.60) state.penaltyActive = true;
-        state.lastActiveDay = t;
+    function checkDayRollover() {
+      const today = new Date().toISOString().slice(0, 10);
+      if (state.lastDate !== today) {
+        const missed = state.tasks.length > 0 && !state.dailyClaimed;
+        state.tasks.forEach(t => t.current = 0);
+        state.dailyClaimed = false;
+        state.fatigue = 0;
+        state.lastDate = today;
+        if (missed) {
+          document.body.classList.add("penalty");
+          showNotif("[PENALTY ACTIVE] Previous daily quest was incomplete. Level & XP remain safe.");
+        }
         save();
       }
-    })();
-
-    function togglePinRow() {
-      if (unlocked) {
-        unlocked = false;
-        render();
-      } else {
-        document.getElementById("pinRow").classList.toggle("show");
-        document.getElementById("pinInput").focus();
-      }
     }
 
-    function unlockVault() {
-      if (document.getElementById("pinInput").value.trim() === VAULT_PIN) {
-        unlocked = true;
-        document.getElementById("pinInput").value = "";
-        document.getElementById("pinRow").classList.remove("show");
-        showToast("VAULT UNLOCKED");
-        render();
-      } else {
-        showToast("ACCESS DENIED: WRONG PIN");
-      }
-    }
-
-    function toggleAddBox() {
-      document.getElementById("addBox").classList.toggle("show");
-    }
-
-    function addCustomQuest() {
-      const code = document.getElementById("newCode").value.trim();
-      const real = document.getElementById("newReal").value.trim() || code;
-      const xp = parseInt(document.getElementById("newXp").value, 10) || 25;
-      if (!code) return showToast("Enter a codename first");
-      state.quests.push({ id: "c_" + Date.now(), xp, code, real, cat: "CUSTOM" });
-      document.getElementById("newCode").value = "";
-      document.getElementById("newReal").value = "";
-      document.getElementById("addBox").classList.remove("show");
-      save();
-      showToast("NEW QUEST REGISTERED");
-      render();
-    }
-
-    function toggleQuest(id, xp) {
-      const t = today();
-      if (!state.completed[t]) state.completed[t] = {};
-      if (state.completed[t][id]) {
-        delete state.completed[t][id];
-        state.xp = Math.max(0, state.xp - xp);
-      } else {
-        state.completed[t][id] = true;
-        state.xp += xp;
-      }
-      const doneCount = Object.keys(state.completed[t]).length;
-      if (doneCount / state.quests.length >= 0.6 && state.lastStreakDay !== t) {
-        state.streak = state.lastStreakDay === yesterday() ? state.streak + 1 : 1;
-        state.lastStreakDay = t;
-      }
-      save();
-      render();
-    }
-
-    function deleteQuest(e, id) {
-      e.stopPropagation();
-      const t = today();
-      const isDone = !!(state.completed[t] && state.completed[t][id]);
-      if (!isDone) {
-        showToast("LOCKED: Reach 100% completion to delete");
-        return;
-      }
-      state.quests = state.quests.filter(q => q.id !== id);
-      save();
-      showToast("COMPLETED QUEST CLEARED");
-      render();
-    }
-
-    function clearPenalty() {
-      state.penaltyActive = false;
-      state.xp += 40;
-      save();
-      showToast("PENALTY CLEARED • +40 XP");
-      render();
-    }
-
-    function saveMetrics() {
-      state.metrics = {
-        weight: parseFloat(document.getElementById("mWeight").value) || state.metrics.weight,
-        fat: parseFloat(document.getElementById("mFat").value) || state.metrics.fat,
-        muscle: parseFloat(document.getElementById("mMuscle").value) || state.metrics.muscle,
-        clarity: parseInt(document.getElementById("mClarity").value, 10) || state.metrics.clarity
-      };
-      save();
-      showToast("METRICS UPDATED");
-    }
-
-    function render() {
-      document.body.classList.toggle("penalty-mode", state.penaltyActive);
-      document.getElementById("penaltyBox").classList.toggle("show", state.penaltyActive);
-      document.getElementById("topAlert").textContent = state.penaltyActive
-        ? "[WARNING] PENALTY ACTIVE"
-        : "[NOTIFICATION] STATUS";
-
-      const lvl = Math.floor(state.xp / 250) + 1;
-      const curXp = state.xp % 250;
-      const ranks = ["E", "D", "C", "B", "A", "S"];
-      const rank = ranks[Math.min(ranks.length - 1, Math.floor((lvl - 1) / 5))];
-      const idx = Math.min(9.0, 5.0 + (state.xp / 4500) * 4.0).toFixed(1);
-
-      document.getElementById("lvlVal").textContent = lvl;
-      document.getElementById("strVal").textContent = 10 + (lvl - 1) * 2;
-      document.getElementById("streakVal").textContent = state.streak;
-      document.getElementById("idxVal").textContent = idx;
-      document.getElementById("rankBadge").textContent = "RANK " + rank;
-      document.getElementById("xpFill").style.width = (curXp / 250 * 100) + "%";
-      document.getElementById("xpText").textContent = `${curXp} / 250 XP`;
-
-      document.getElementById("vaultBtn").textContent = unlocked ? "UNLOCKED • LOCK" : "LOCKED • PIN";
-      document.getElementById("modeLabel").textContent = unlocked
-        ? "VAULT OPEN: Real protocols visible"
-        : "STEALTH MODE: Codenames active";
-
-      const t = today();
-      const map = state.completed[t] || {};
-      const list = document.getElementById("questList");
+    function renderQuests() {
+      document.getElementById("questTitleDisplay").textContent = state.questTitle;
+      document.getElementById("streakDisplay").textContent =
+        `STREAK: ${state.streak} DAYS | CLEARED: ${state.totalQuestsCompleted}`;
+      const list = document.getElementById("taskList");
       list.innerHTML = "";
-      let done = 0;
 
-      state.quests.forEach(q => {
-        const isDone = !!map[q.id];
-        if (isDone) done++;
-        const el = document.createElement("div");
-        el.className = "quest" + (isDone ? " done" : "");
-        el.onclick = () => toggleQuest(q.id, q.xp);
-        el.innerHTML = `
-          <div class="q-check">${isDone ? "✓" : ""}</div>
-          <div class="q-main">
-            <div class="q-title">${unlocked ? q.real : q.code}</div>
-            <div class="q-sub">${isDone ? "100% COMPLETE" : q.cat}</div>
+      state.tasks.forEach((task) => {
+        const done = task.current >= task.target;
+        const row = document.createElement("div");
+        row.className = `task-item ${done ? "completed" : ""}`;
+        row.innerHTML = `
+          <span class="task-name">${task.name}</span>
+          <div class="task-meta">
+            <span class="task-status">[${done ? "complete" : "incomplete"}]</span>
+            <span class="task-progress">[${task.current}/${task.target}]</span>
           </div>
-          <div class="q-xp">+${q.xp} XP</div>
-          <button class="btn-del ${isDone ? "ready" : ""}" onclick="deleteQuest(event, '${q.id}')">DEL</button>
+        `;
+        row.onclick = () => {
+          if (task.current < task.target) {
+            task.current = Math.min(task.current + task.step, task.target);
+            playPing(task.current >= task.target ? 1150 : 780);
+            if (task.current >= task.target) {
+              state.totalQuestsCompleted += 1;
+              state.fatigue = Math.min(100, state.fatigue + 5);
+              grantXP(25);
+            }
+            checkAllDone();
+            save();
+            renderQuests();
+          }
+        };
+        list.appendChild(row);
+      });
+    }
+
+    function checkAllDone() {
+      if (state.tasks.length > 0 && state.tasks.every(t => t.current >= t.target) && !state.dailyClaimed) {
+        state.dailyClaimed = true;
+        state.streak += 1;
+        state.totalDaysCleared += 1;
+        document.body.classList.remove("penalty");
+        grantXP(50);
+        showNotif("[Daily Quest Complete! Rewards & +1 Streak granted.]");
+      }
+    }
+
+    function renderStatus() {
+      document.getElementById("pName").textContent = state.name;
+      document.getElementById("pLevel").textContent = state.level;
+      document.getElementById("pJob").textContent = state.job;
+      document.getElementById("pTitle").textContent = getRank(state.level);
+
+      const hpMax = 100 + (state.stats.VIT - 10) * 10;
+      const mpMax = 10 + (state.stats.INT - 10) * 5;
+      document.getElementById("hpText").textContent = `${hpMax} / ${hpMax}`;
+      document.getElementById("mpText").textContent = `${mpMax} / ${mpMax}`;
+      document.getElementById("xpText").textContent = `${state.xp} / ${state.xpMax}`;
+      document.getElementById("xpBar").style.width = `${Math.min(100, (state.xp / state.xpMax) * 100)}%`;
+      document.getElementById("lifetimeXpText").textContent = state.lifetimeXP.toLocaleString();
+      document.getElementById("fatigueText").textContent = state.fatigue;
+      document.getElementById("pPoints").textContent = state.points;
+
+      const grid = document.getElementById("statsGrid");
+      grid.innerHTML = "";
+      Object.entries(state.stats).forEach(([key, val]) => {
+        const card = document.createElement("div");
+        card.className = "stat-card";
+        card.innerHTML = `
+          <span class="stat-name">${key}</span>
+          <div class="stat-right">
+            <span>${val}</span>
+            <button class="stat-plus" ${state.points <= 0 ? "disabled" : ""} onclick="addStat('${key}')">+</button>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    function addStat(key) {
+      if (state.points > 0) {
+        playPing(1020);
+        state.stats[key] += 1;
+        state.points -= 1;
+        save();
+        renderStatus();
+      }
+    }
+
+    function renderEditor() {
+      document.getElementById("editName").value = state.name;
+      document.getElementById("editJob").value = state.job;
+      document.getElementById("editQuestTitle").value = state.questTitle;
+
+      const list = document.getElementById("editorList");
+      list.innerHTML = "";
+      state.tasks.forEach((t, i) => {
+        const el = document.createElement("div");
+        el.className = "edit-item";
+        el.innerHTML = `
+          <span>${t.name} [${t.target}] (+${t.step})</span>
+          <button class="del-btn" onclick="deleteTask(${i})">DEL</button>
         `;
         list.appendChild(el);
       });
-
-      const pct = state.quests.length ? Math.round((done / state.quests.length) * 100) : 0;
-      document.getElementById("dayPct").textContent = pct + "% DAILY QUEST";
-
-      document.getElementById("mWeight").value = state.metrics.weight;
-      document.getElementById("mFat").value = state.metrics.fat;
-      document.getElementById("mMuscle").value = state.metrics.muscle;
-      document.getElementById("mClarity").value = state.metrics.clarity;
     }
 
-    render();
+    function addTask() {
+      const name = document.getElementById("newTaskName").value.trim();
+      const target = Math.max(1, parseInt(document.getElementById("newTaskTarget").value) || 1);
+      const step = Math.max(1, parseInt(document.getElementById("newTaskStep").value) || 1);
+      if (!name) return;
+
+      state.tasks.push({ name, current: 0, target, step });
+      document.getElementById("newTaskName").value = "";
+      document.getElementById("newTaskTarget").value = "";
+      document.getElementById("newTaskStep").value = "";
+      save();
+      renderEditor();
+      renderQuests();
+      showNotif(`[New Mission Added: ${name}. Lifetime XP untouched.]`);
+    }
+
+    function deleteTask(i) {
+      state.tasks.splice(i, 1);
+      save();
+      renderEditor();
+      renderQuests();
+    }
+
+    function saveProfile() {
+      state.name = document.getElementById("editName").value.trim() || "PLAYER";
+      state.job = document.getElementById("editJob").value.trim() || "HUNTER";
+      state.questTitle = document.getElementById("editQuestTitle").value.trim() || state.questTitle;
+      save();
+      renderQuests();
+      showNotif("[Player Profile Updated.]");
+    }
+
+    function resetDay() {
+      state.tasks.forEach(t => t.current = 0);
+      state.dailyClaimed = false;
+      state.fatigue = 0;
+      save();
+      renderQuests();
+      showNotif("[Daily tasks reset. Level, XP, Stats & Streak are safe.]");
+    }
+
+    function togglePenalty() {
+      document.body.classList.toggle("penalty");
+      const isPen = document.body.classList.contains("penalty");
+      document.getElementById("headerTitle").textContent = isPen ? "PENALTY QUEST" : "QUEST INFO";
+      playPing(isPen ? 320 : 880);
+    }
+
+    // Vault & Custom PIN
+    function unlockVault() {
+      const entered = document.getElementById("pinInput").value.trim();
+      if (entered === state.vaultPin) {
+        vaultOpen = true;
+        document.getElementById("pinInput").value = "";
+        document.getElementById("vaultLocked").style.display = "none";
+        document.getElementById("vaultUnlocked").style.display = "block";
+        document.getElementById("headerTitle").textContent = "VAULT [UNLOCKED]";
+        playPing(1100);
+      } else {
+        showNotif("[ACCESS DENIED: Invalid PIN.]");
+      }
+    }
+
+    function lockVault() {
+      vaultOpen = false;
+      document.getElementById("vaultLocked").style.display = "block";
+      document.getElementById("vaultUnlocked").style.display = "none";
+      document.getElementById("headerTitle").textContent = "VAULT [LOCKED]";
+      playPing(500);
+    }
+
+    function changePin() {
+      const newPin = document.getElementById("newPinInput").value.trim();
+      if (newPin.length < 4) {
+        showNotif("[PIN must be at least 4 characters.]");
+        return;
+      }
+      state.vaultPin = newPin;
+      document.getElementById("newPinInput").value = "";
+      save();
+      showNotif("[Custom Vault PIN updated.]");
+    }
+
+    function exportBackup() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `solo_system_lvl${state.level}_backup.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showNotif("[Backup exported. Save this file to Drive or WhatsApp.]");
+    }
+
+    function importBackup(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (typeof parsed.level === "number" && Array.isArray(parsed.tasks)) {
+            state = { ...structuredClone(defaultState), ...parsed };
+            save();
+            renderQuests();
+            renderStatus();
+            showNotif(`[Backup restored! Level ${state.level} loaded.]`);
+          } else {
+            showNotif("[Invalid backup file.]");
+          }
+        } catch (err) {
+          showNotif("[Could not read backup file.]");
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = "";
+    }
+
+    function updateCountdown() {
+      const now = new Date();
+      const midnight = new Date();
+      midnight.setHours(24, 0, 0, 0);
+      const diff = midnight - now;
+      const h = String(Math.floor(diff / 3600000)).padStart(2, "0");
+      const m = String(Math.floor((diff % 3600000) / 60000)).padStart(2, "0");
+      const s = String(Math.floor((diff % 60000) / 1000)).padStart(2, "0");
+      document.getElementById("countdown").textContent = `${h}:${m}:${s}`;
+    }
+
+    checkDayRollover();
+    renderQuests();
+    updateCountdown();
+    setInterval(updateCountdown, 1000);
   </script>
 </body>
 </html>
