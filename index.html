@@ -17,6 +17,7 @@
       --danger: #FF2A2A;
       --danger-glow: rgba(255, 42, 42, 0.65);
       --success: #00FF9D;
+      --freeze: #7AD7F0;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -117,6 +118,12 @@
         inset 0 0 32px rgba(255, 0, 0, 0.25);
     }
 
+    body.frozen {
+      --primary: #7AD7F0;
+      --primary-dim: rgba(122, 215, 240, 0.4);
+      --primary-soft: rgba(122, 215, 240, 0.12);
+    }
+
     @keyframes unfoldSystem {
       0% { transform: scaleY(0.02); opacity: 0; }
       35% { transform: scaleY(0.02); opacity: 1; }
@@ -167,9 +174,18 @@
     .streak-pill {
       text-align: center;
       font-family: 'Chakra Petch', sans-serif;
-      font-size: 0.78rem;
-      letter-spacing: 0.14em;
+      font-size: 0.76rem;
+      letter-spacing: 0.12em;
       color: var(--success);
+      margin-bottom: 4px;
+    }
+
+    .freeze-pill {
+      text-align: center;
+      font-family: 'Chakra Petch', sans-serif;
+      font-size: 0.74rem;
+      letter-spacing: 0.1em;
+      color: var(--freeze);
       margin-bottom: 6px;
     }
 
@@ -209,22 +225,38 @@
       user-select: none;
     }
     body.penalty .task-item { border-color: rgba(255, 42, 42, 0.35); }
+    .task-item.locked-task {
+      border-left: 3px solid #FFD166;
+    }
+    .task-item.paused-task {
+      opacity: 0.45;
+      border-style: dashed;
+    }
     .task-item:hover {
       border-color: var(--primary);
       background: rgba(0, 229, 255, 0.18);
     }
     .task-item.completed {
       border-color: var(--success);
-      opacity: 0.8;
+      opacity: 0.85;
     }
     .task-item.completed .task-name {
       text-decoration: line-through;
       color: var(--success);
     }
     .task-name {
-      font-size: 1rem;
+      font-size: 0.98rem;
       font-weight: 600;
       letter-spacing: 0.03em;
+    }
+    .lock-badge {
+      font-family: 'Chakra Petch', sans-serif;
+      font-size: 0.64rem;
+      color: #FFD166;
+      border: 1px solid rgba(255, 209, 102, 0.5);
+      padding: 1px 4px;
+      margin-left: 6px;
+      vertical-align: middle;
     }
     .task-meta {
       display: flex;
@@ -232,7 +264,7 @@
       gap: 8px;
     }
     .task-status {
-      font-size: 0.72rem;
+      font-size: 0.7rem;
       letter-spacing: 0.05em;
       color: var(--text-sub);
       text-transform: uppercase;
@@ -242,7 +274,7 @@
       font-variant-numeric: tabular-nums;
       font-weight: 700;
       color: var(--primary);
-      font-size: 0.92rem;
+      font-size: 0.9rem;
     }
     .task-item.completed .task-progress,
     .task-item.completed .task-status { color: var(--success); }
@@ -263,9 +295,9 @@
     .timer-value {
       font-family: 'Chakra Petch', sans-serif;
       font-variant-numeric: tabular-nums;
-      font-size: 1.4rem;
+      font-size: 1.35rem;
       font-weight: 700;
-      letter-spacing: 0.12em;
+      letter-spacing: 0.1em;
       text-shadow: 0 0 8px var(--primary-dim);
     }
 
@@ -281,6 +313,10 @@
       font-weight: 700;
       letter-spacing: 0.06em;
       text-shadow: 0 0 8px var(--danger-glow);
+    }
+    .warning .freeze-text {
+      color: var(--freeze);
+      text-shadow: none;
     }
 
     /* Status Window */
@@ -406,15 +442,41 @@
       grid-template-columns: 1fr 1fr;
       gap: 8px;
     }
+    .check-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.88rem;
+      color: var(--text-sub);
+      cursor: pointer;
+    }
     .edit-item {
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 6px;
       padding: 8px 10px;
       background: var(--primary-soft);
       border: 1px solid var(--primary-dim);
       margin-bottom: 6px;
-      font-size: 0.92rem;
+      font-size: 0.9rem;
+    }
+    .edit-actions {
+      display: flex;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+    .lock-btn {
+      background: transparent;
+      border: 1px solid #FFD166;
+      color: #FFD166;
+      padding: 2px 6px;
+      font-family: 'Chakra Petch', sans-serif;
+      font-size: 0.68rem;
+      cursor: pointer;
+    }
+    .lock-btn.active {
+      background: rgba(255, 209, 102, 0.2);
     }
     .del-btn {
       background: transparent;
@@ -422,8 +484,12 @@
       color: var(--danger);
       padding: 2px 8px;
       font-family: 'Chakra Petch', sans-serif;
-      font-size: 0.72rem;
+      font-size: 0.68rem;
       cursor: pointer;
+    }
+    .del-btn:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
     }
 
     /* Vault */
@@ -457,8 +523,8 @@
       color: var(--text-main);
       font-family: 'Chakra Petch', sans-serif;
       font-weight: 700;
-      font-size: 0.76rem;
-      letter-spacing: 0.12em;
+      font-size: 0.74rem;
+      letter-spacing: 0.1em;
       padding: 10px 6px;
       cursor: pointer;
       text-transform: uppercase;
@@ -519,23 +585,25 @@
 
     <!-- 1. QUEST INFO VIEW (STEALTH MODE) -->
     <div id="view-quest" class="view active">
-      <div class="subtitle" id="questTitleDisplay">[Daily Quest: Preparation to Become Powerful]</div>
-      <div class="streak-pill" id="streakDisplay">STREAK: 0 DAYS | LIFETIME CLEAR: 0</div>
+      <div class="subtitle" id="questTitleDisplay">[Build in the Dark. Reveal at Victory]</div>
+      <div class="streak-pill" id="streakDisplay">STREAK: 0 DAYS | CLEARED: 0</div>
+      <div class="freeze-pill" id="freezeDisplay">FREEZE BANK: 0 | NEXT +2 IN 5 DAYS</div>
       <div class="divider-label">Goal</div>
 
       <div class="task-list" id="taskList"></div>
 
       <div class="timer-box">
-        <div class="timer-label">TIME REMAINING</div>
+        <div class="timer-label" id="timerLabel">TIME REMAINING</div>
         <div class="timer-value" id="countdown">00:00:00</div>
       </div>
 
-      <div class="warning">
+      <div class="warning" id="warningBox">
         <span>WARNING!</span> If the daily quest remains incomplete, penalties will be given accordingly.
       </div>
 
       <div class="actions">
-        <button class="btn" onclick="togglePenalty()">Penalty Mode</button>
+        <button class="btn" id="freezeBtn" onclick="toggleFreezeToday()">Freeze Day</button>
+        <button class="btn" onclick="togglePenalty()">Penalty</button>
         <button class="btn" onclick="resetDay()">Reset Day</button>
       </div>
     </div>
@@ -545,7 +613,7 @@
       <div class="status-top">
         <div class="status-row">
           <span class="label">NAME</span>
-          <span class="val" id="pName">PLAYER</span>
+          <span class="val" id="pName">SHADOW</span>
         </div>
         <div class="status-row">
           <span class="label">LEVEL</span>
@@ -553,7 +621,7 @@
         </div>
         <div class="status-row">
           <span class="label">JOB</span>
-          <span class="val" id="pJob">HUNTER</span>
+          <span class="val" id="pJob">STEALTH BUILDER</span>
         </div>
         <div class="status-row">
           <span class="label">RANK</span>
@@ -575,6 +643,7 @@
           <div class="bar-track"><div class="bar-fill xp" id="xpBar" style="width:0%"></div></div>
         </div>
         <div class="bar-head" style="margin-top:4px;"><span>LIFETIME XP</span><span id="lifetimeXpText">0</span></div>
+        <div class="bar-head"><span>FREEZE CHARGES</span><span id="freezeStatText">0</span></div>
         <div class="bar-head"><span>FATIGUE</span><span id="fatigueText">0</span></div>
       </div>
 
@@ -592,6 +661,10 @@
           <input type="number" id="newTaskTarget" class="sys-input" placeholder="Target (e.g. 30)" min="1" />
           <input type="number" id="newTaskStep" class="sys-input" placeholder="Tap Step (e.g. 5)" min="1" />
         </div>
+        <label class="check-row">
+          <input type="checkbox" id="newTaskLocked" />
+          <span>LOCK this mission (100% required to delete &amp; active on Freeze Days)</span>
+        </label>
         <button class="btn" onclick="addTask()">[ + Add Mission ]</button>
       </div>
 
@@ -603,7 +676,7 @@
         <button class="btn" onclick="saveProfile()">[ Save Profile ]</button>
       </div>
 
-      <div class="divider-label">Active Missions (Safe Delete)</div>
+      <div class="divider-label">Active Missions (Toggle Lock / Delete)</div>
       <div id="editorList"></div>
     </div>
 
@@ -662,6 +735,18 @@
 
   <script>
     const STORAGE_KEY = "solo_awakening_lifetime_v1";
+    const START_DATE = "2027-02-01"; // Pre-launch standby until Feb 1, 2027
+
+    function getLocalDateStr(d = new Date()) {
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, "0");
+      const day = String(d.getDate()).padStart(2, "0");
+      return `${y}-${m}-${day}`;
+    }
+
+    function isPreLaunch() {
+      return getLocalDateStr() < START_DATE;
+    }
 
     function playPing(freq = 880) {
       try {
@@ -680,9 +765,9 @@
     }
 
     const defaultState = {
-      name: "PLAYER",
-      job: "HUNTER",
-      questTitle: "[Daily Quest: Preparation to Become Powerful]",
+      name: "SHADOW",
+      job: "STEALTH BUILDER",
+      questTitle: "[Build in the Dark. Reveal at Victory]",
       vaultPin: "2027",
       // Lifetime fields — NEVER reset by Reset Day or mission deletion
       level: 1,
@@ -694,13 +779,18 @@
       totalDaysCleared: 0,
       totalQuestsCompleted: 0,
       fatigue: 0,
-      lastDate: new Date().toISOString().slice(0, 10),
+      // Freeze Bank (uncapped, +2 per 5 complete days, 50% leftover burn on return)
+      freezeCharges: 0,
+      freezeProgress: 0, // 0..4 days towards next +2
+      isFrozenToday: false,
+      inFreezeStreak: false,
+      lastDate: getLocalDateStr(),
       stats: { STR: 10, AGI: 10, VIT: 10, INT: 10, PER: 10 },
       tasks: [
-        { name: "Protocol Alpha (AM)", current: 0, target: 1, step: 1 },
-        { name: "Protocol Beta (PM)", current: 0, target: 1, step: 1 },
-        { name: "Strength Protocol (Reps)", current: 0, target: 100, step: 25 },
-        { name: "Cardio / Steps (km)", current: 0, target: 6, step: 2 }
+        { name: "Protocol Alpha (AM)", current: 0, target: 1, step: 1, locked: false },
+        { name: "Protocol Beta (PM)", current: 0, target: 1, step: 1, locked: false },
+        { name: "Strength Protocol (Reps)", current: 0, target: 100, step: 25, locked: true },
+        { name: "Cardio / Steps (km)", current: 0, target: 6, step: 2, locked: false }
       ],
       dailyClaimed: false
     };
@@ -710,7 +800,15 @@
         const raw = localStorage.getItem(STORAGE_KEY);
         if (!raw) return structuredClone(defaultState);
         const parsed = JSON.parse(raw);
-        return { ...structuredClone(defaultState), ...parsed, stats: { ...defaultState.stats, ...(parsed.stats || {}) } };
+        const tasks = Array.isArray(parsed.tasks)
+          ? parsed.tasks.map(t => ({ ...t, locked: Boolean(t.locked) }))
+          : structuredClone(defaultState.tasks);
+        return {
+          ...structuredClone(defaultState),
+          ...parsed,
+          tasks,
+          stats: { ...defaultState.stats, ...(parsed.stats || {}) }
+        };
       } catch (e) {
         return structuredClone(defaultState);
       }
@@ -734,7 +832,6 @@
     }
 
     function getXpNeeded(lvl) {
-      // Smooth uncapped curve so Level 1000+ never overflows
       return 100 + Math.floor((lvl - 1) * 20);
     }
 
@@ -749,6 +846,21 @@
       document.getElementById("notifModal").classList.remove("open");
     }
 
+    function syncBodyTheme() {
+      document.body.classList.toggle("frozen", state.isFrozenToday && !document.body.classList.contains("penalty"));
+      const questTitle = document.body.classList.contains("penalty")
+        ? "PENALTY QUEST"
+        : state.isFrozenToday
+          ? "FREEZE ACTIVE"
+          : isPreLaunch()
+            ? "STANDBY MODE"
+            : "QUEST INFO";
+      const activeView = document.querySelector(".view.active");
+      if (activeView && activeView.id === "view-quest") {
+        document.getElementById("headerTitle").textContent = questTitle;
+      }
+    }
+
     function switchView(name, btn) {
       playPing(740);
       document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
@@ -757,7 +869,13 @@
       btn.classList.add("active");
 
       const titles = {
-        quest: document.body.classList.contains("penalty") ? "PENALTY QUEST" : "QUEST INFO",
+        quest: document.body.classList.contains("penalty")
+          ? "PENALTY QUEST"
+          : state.isFrozenToday
+            ? "FREEZE ACTIVE"
+            : isPreLaunch()
+              ? "STANDBY MODE"
+              : "QUEST INFO",
         status: "STATUS",
         editor: "SYSTEM CONFIG",
         vault: vaultOpen ? "VAULT [UNLOCKED]" : "VAULT [LOCKED]"
@@ -783,41 +901,126 @@
       }
     }
 
+    function applyFreezeExitBurn() {
+      // Half of leftover charges are removed when returning from a freeze stretch.
+      // Math.floor ensures if only 1 is left, it becomes 0 (completely removed).
+      if (state.inFreezeStreak) {
+        const before = state.freezeCharges;
+        const after = Math.floor(before / 2);
+        const burned = before - after;
+        state.freezeCharges = after;
+        state.inFreezeStreak = false;
+        if (burned > 0) {
+          showNotif(`[FREEZE ENDED] ${burned} leftover freeze charge(s) burned. Remaining: ${after}.`);
+        }
+      }
+    }
+
     function checkDayRollover() {
-      const today = new Date().toISOString().slice(0, 10);
+      const today = getLocalDateStr();
+      if (isPreLaunch()) {
+        state.lastDate = today;
+        state.isFrozenToday = false;
+        state.inFreezeStreak = false;
+        document.body.classList.remove("penalty");
+        save();
+        return;
+      }
+
       if (state.lastDate !== today) {
-        const missed = state.tasks.length > 0 && !state.dailyClaimed;
+        const lockedTasks = state.tasks.filter(t => t.locked);
+        const lockedAllDone = lockedTasks.every(t => t.current >= t.target);
+        const missed = state.isFrozenToday
+          ? (lockedTasks.length > 0 && !lockedAllDone)
+          : (state.tasks.length > 0 && !state.dailyClaimed);
+
         state.tasks.forEach(t => t.current = 0);
         state.dailyClaimed = false;
+        state.isFrozenToday = false;
         state.fatigue = 0;
         state.lastDate = today;
+
         if (missed) {
+          state.streak = 0;
+          state.freezeProgress = 0;
           document.body.classList.add("penalty");
-          showNotif("[PENALTY ACTIVE] Previous daily quest was incomplete. Level & XP remain safe.");
+          showNotif("[PENALTY ACTIVE] Previous required quest was incomplete. Level & XP remain safe.");
         }
         save();
       }
+    }
+
+    function toggleFreezeToday() {
+      if (isPreLaunch()) {
+        showNotif("[STANDBY] Freeze charges are not needed before Feb 1, 2027.");
+        return;
+      }
+
+      if (state.isFrozenToday) {
+        // Turning freeze off mid-day returns player to normal mode (applies 50% leftover burn)
+        state.isFrozenToday = false;
+        applyFreezeExitBurn();
+        save();
+        renderQuests();
+        syncBodyTheme();
+        return;
+      }
+
+      if (state.freezeCharges <= 0) {
+        showNotif("[NO FREEZE CHARGES] Complete 5 days to earn +2 Freeze Charges.");
+        return;
+      }
+
+      state.freezeCharges -= 1;
+      state.isFrozenToday = true;
+      state.inFreezeStreak = true;
+      document.body.classList.remove("penalty");
+      playPing(660);
+      save();
+      renderQuests();
+      syncBodyTheme();
+      showNotif(`[FREEZE ACTIVE] 1 charge used (${state.freezeCharges} left). Optional tasks paused — locked missions remain mandatory.`);
     }
 
     function renderQuests() {
       document.getElementById("questTitleDisplay").textContent = state.questTitle;
       document.getElementById("streakDisplay").textContent =
         `STREAK: ${state.streak} DAYS | CLEARED: ${state.totalQuestsCompleted}`;
+      document.getElementById("freezeDisplay").textContent =
+        `FREEZE BANK: ${state.freezeCharges} | NEXT +2 IN ${5 - state.freezeProgress} DAYS`;
+
+      const freezeBtn = document.getElementById("freezeBtn");
+      freezeBtn.textContent = state.isFrozenToday ? "End Freeze" : `Freeze (${state.freezeCharges})`;
+
+      const warningBox = document.getElementById("warningBox");
+      if (isPreLaunch()) {
+        warningBox.innerHTML = `<span class="freeze-text">STANDBY:</span> System launches Feb 1, 2027. No penalties active yet.`;
+      } else if (state.isFrozenToday) {
+        warningBox.innerHTML = `<span class="freeze-text">FREEZE ACTIVE:</span> Optional quests paused. Complete all <strong>LOCKED</strong> missions to keep your streak.`;
+      } else {
+        warningBox.innerHTML = `<span>WARNING!</span> If the daily quest remains incomplete, penalties will be given accordingly.`;
+      }
+
       const list = document.getElementById("taskList");
       list.innerHTML = "";
 
       state.tasks.forEach((task) => {
         const done = task.current >= task.target;
+        const pausedByFreeze = state.isFrozenToday && !task.locked;
         const row = document.createElement("div");
-        row.className = `task-item ${done ? "completed" : ""}`;
+        row.className = `task-item ${done ? "completed" : ""} ${task.locked ? "locked-task" : ""} ${pausedByFreeze ? "paused-task" : ""}`;
         row.innerHTML = `
-          <span class="task-name">${task.name}</span>
+          <span class="task-name">${task.name}${task.locked ? '<span class="lock-badge">LOCKED</span>' : ''}</span>
           <div class="task-meta">
-            <span class="task-status">[${done ? "complete" : "incomplete"}]</span>
+            <span class="task-status">[${pausedByFreeze ? "frozen" : (done ? "complete" : "incomplete")}]</span>
             <span class="task-progress">[${task.current}/${task.target}]</span>
           </div>
         `;
         row.onclick = () => {
+          if (pausedByFreeze) {
+            showNotif("[FROZEN] This optional mission is paused today.");
+            return;
+          }
           if (task.current < task.target) {
             task.current = Math.min(task.current + task.step, task.target);
             playPing(task.current >= task.target ? 1150 : 780);
@@ -833,16 +1036,36 @@
         };
         list.appendChild(row);
       });
+
+      syncBodyTheme();
     }
 
     function checkAllDone() {
-      if (state.tasks.length > 0 && state.tasks.every(t => t.current >= t.target) && !state.dailyClaimed) {
+      const requiredTasks = state.isFrozenToday ? state.tasks.filter(t => t.locked) : state.tasks;
+      if (requiredTasks.length > 0 && requiredTasks.every(t => t.current >= t.target) && !state.dailyClaimed) {
         state.dailyClaimed = true;
         state.streak += 1;
         state.totalDaysCleared += 1;
         document.body.classList.remove("penalty");
-        grantXP(50);
-        showNotif("[Daily Quest Complete! Rewards & +1 Streak granted.]");
+
+        if (!state.isFrozenToday) {
+          // Returning to a full normal day ends any prior freeze streak and applies the 50% burn
+          if (state.inFreezeStreak) {
+            applyFreezeExitBurn();
+          }
+          state.freezeProgress += 1;
+          if (state.freezeProgress >= 5) {
+            state.freezeProgress = 0;
+            state.freezeCharges += 2;
+            showNotif("[Daily Quest Complete! +2 Freeze Charges earned for 5 clean days!]");
+          } else {
+            showNotif("[Daily Quest Complete! Rewards & +1 Streak granted.]");
+          }
+          grantXP(50);
+        } else {
+          grantXP(25);
+          showNotif("[Locked Missions Cleared! Streak protected on Freeze Day.]");
+        }
       }
     }
 
@@ -859,6 +1082,7 @@
       document.getElementById("xpText").textContent = `${state.xp} / ${state.xpMax}`;
       document.getElementById("xpBar").style.width = `${Math.min(100, (state.xp / state.xpMax) * 100)}%`;
       document.getElementById("lifetimeXpText").textContent = state.lifetimeXP.toLocaleString();
+      document.getElementById("freezeStatText").textContent = state.freezeCharges;
       document.getElementById("fatigueText").textContent = state.fatigue;
       document.getElementById("pPoints").textContent = state.points;
 
@@ -896,33 +1120,53 @@
       const list = document.getElementById("editorList");
       list.innerHTML = "";
       state.tasks.forEach((t, i) => {
+        const done = t.current >= t.target;
+        const canDelete = !t.locked || done;
         const el = document.createElement("div");
         el.className = "edit-item";
         el.innerHTML = `
           <span>${t.name} [${t.target}] (+${t.step})</span>
-          <button class="del-btn" onclick="deleteTask(${i})">DEL</button>
+          <div class="edit-actions">
+            <button class="lock-btn ${t.locked ? "active" : ""}" onclick="toggleTaskLock(${i})">${t.locked ? "LOCKED" : "LOCK"}</button>
+            <button class="del-btn" ${canDelete ? "" : "disabled"} onclick="deleteTask(${i})">${canDelete ? "DEL" : "100%"}</button>
+          </div>
         `;
         list.appendChild(el);
       });
+    }
+
+    function toggleTaskLock(i) {
+      state.tasks[i].locked = !state.tasks[i].locked;
+      save();
+      renderEditor();
+      renderQuests();
     }
 
     function addTask() {
       const name = document.getElementById("newTaskName").value.trim();
       const target = Math.max(1, parseInt(document.getElementById("newTaskTarget").value) || 1);
       const step = Math.max(1, parseInt(document.getElementById("newTaskStep").value) || 1);
+      const locked = document.getElementById("newTaskLocked").checked;
       if (!name) return;
 
-      state.tasks.push({ name, current: 0, target, step });
+      state.tasks.push({ name, current: 0, target, step, locked });
       document.getElementById("newTaskName").value = "";
       document.getElementById("newTaskTarget").value = "";
       document.getElementById("newTaskStep").value = "";
+      document.getElementById("newTaskLocked").checked = false;
       save();
       renderEditor();
       renderQuests();
-      showNotif(`[New Mission Added: ${name}. Lifetime XP untouched.]`);
+      showNotif(`[New Mission Added: ${name}${locked ? " (LOCKED)" : ""}. Lifetime XP untouched.]`);
     }
 
     function deleteTask(i) {
+      const t = state.tasks[i];
+      if (!t) return;
+      if (t.locked && t.current < t.target) {
+        showNotif("[LOCKED: Complete this mission to 100% before deleting.]");
+        return;
+      }
       state.tasks.splice(i, 1);
       save();
       renderEditor();
@@ -930,8 +1174,8 @@
     }
 
     function saveProfile() {
-      state.name = document.getElementById("editName").value.trim() || "PLAYER";
-      state.job = document.getElementById("editJob").value.trim() || "HUNTER";
+      state.name = document.getElementById("editName").value.trim() || "SHADOW";
+      state.job = document.getElementById("editJob").value.trim() || "STEALTH BUILDER";
       state.questTitle = document.getElementById("editQuestTitle").value.trim() || state.questTitle;
       save();
       renderQuests();
@@ -942,15 +1186,16 @@
       state.tasks.forEach(t => t.current = 0);
       state.dailyClaimed = false;
       state.fatigue = 0;
+      document.body.classList.remove("penalty");
       save();
       renderQuests();
-      showNotif("[Daily tasks reset. Level, XP, Stats & Streak are safe.]");
+      showNotif("[Daily tasks reset. Level, XP, Stats, Freeze Bank & Streak are safe.]");
     }
 
     function togglePenalty() {
       document.body.classList.toggle("penalty");
+      syncBodyTheme();
       const isPen = document.body.classList.contains("penalty");
-      document.getElementById("headerTitle").textContent = isPen ? "PENALTY QUEST" : "QUEST INFO";
       playPing(isPen ? 320 : 880);
     }
 
@@ -1026,13 +1271,29 @@
 
     function updateCountdown() {
       const now = new Date();
+      const label = document.getElementById("timerLabel");
+      const val = document.getElementById("countdown");
+
+      if (isPreLaunch()) {
+        const launch = new Date(2027, 1, 1, 0, 0, 0, 0); // Feb 1, 2027 local time
+        const diff = Math.max(0, launch - now);
+        const d = Math.floor(diff / 86400000);
+        const h = String(Math.floor((diff % 86400000) / 3600000)).padStart(2, "0");
+        const m = String(Math.floor((diff % 3600000) / 60000)).padStart(2, "0");
+        const s = String(Math.floor((diff % 60000) / 1000)).padStart(2, "0");
+        label.textContent = "SYSTEM LAUNCHES IN (FEB 1, 2027)";
+        val.textContent = `${d}D ${h}:${m}:${s}`;
+        return;
+      }
+
+      label.textContent = "TIME REMAINING";
       const midnight = new Date();
       midnight.setHours(24, 0, 0, 0);
       const diff = midnight - now;
       const h = String(Math.floor(diff / 3600000)).padStart(2, "0");
       const m = String(Math.floor((diff % 3600000) / 60000)).padStart(2, "0");
       const s = String(Math.floor((diff % 60000) / 1000)).padStart(2, "0");
-      document.getElementById("countdown").textContent = `${h}:${m}:${s}`;
+      val.textContent = `${h}:${m}:${s}`;
     }
 
     checkDayRollover();
