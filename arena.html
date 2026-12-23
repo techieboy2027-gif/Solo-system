@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ARENA // Challenger Board</title>
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Plus+Jakarta+Sans:wght@400;600;700&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #07090E;
+      --panel: #0E121B;
+      --gold: #F5B700;
+      --gold-soft: rgba(245, 183, 0, 0.14);
+      --text: #F4F7FB;
+      --muted: #9AA5B8;
+      --ghost: #FF4D5A;
+      --ok: #2EE59D;
+      --border: rgba(245, 183, 0, 0.28);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: radial-gradient(circle at 50% 0%, #171B26 0%, var(--bg) 68%);
+      color: var(--text);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      min-height: 100vh;
+      padding: 18px 14px 56px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .shell {
+      width: 100%;
+      max-width: 520px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      padding: 18px 16px;
+      box-shadow: 0 18px 50px rgba(0, 0, 0, 0.55);
+    }
+    .shell.ig-card {
+      max-width: 420px;
+      aspect-ratio: 4 / 5;
+      overflow-y: auto;
+      border-color: var(--gold);
+    }
+    .shell.ig-card .controls-hide { display: none !important; }
+    .top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 12px;
+      margin-bottom: 14px;
+    }
+    h1 {
+      font-family: 'Syne', sans-serif;
+      font-size: 1.25rem;
+      letter-spacing: 0.08em;
+      color: var(--gold);
+    }
+    .meta { font-size: 0.78rem; color: var(--muted); }
+    .btn {
+      background: transparent;
+      border: 1px solid var(--gold);
+      color: var(--gold);
+      font-family: 'Chakra Petch', sans-serif;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      padding: 8px 10px;
+      cursor: pointer;
+      text-transform: uppercase;
+    }
+    .btn:hover, .btn.active { background: var(--gold); color: #07090E; }
+    .tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 14px; }
+    .section { display: none; }
+    .section.active { display: block; }
+    .card {
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      padding: 10px 12px;
+      margin-bottom: 8px;
+    }
+    .row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .num { font-family: 'Chakra Petch', sans-serif; font-variant-numeric: tabular-nums; font-weight: 700; }
+    .rank { font-size: 0.72rem; color: var(--gold); border: 1px solid var(--border); padding: 2px 6px; }
+    .rank.ghost { color: var(--ghost); border-color: rgba(255, 77, 90, 0.45); }
+    .tag { font-size: 0.7rem; color: var(--muted); }
+    .tag.live { color: var(--ok); }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .squad-card { border: 1px solid var(--border); background: var(--gold-soft); padding: 10px; }
+    .squad-card.lock-pulse { animation: pulseGold 0.6s ease 2; }
+    .squad-card.scrambling .member { filter: blur(1.5px); opacity: 0.75; }
+    .squad-card.snapped { animation: snapIn 0.35s ease; }
+    @keyframes pulseGold { 50% { box-shadow: 0 0 18px rgba(245, 183, 0, 0.65); } }
+    @keyframes snapIn { from { transform: translateY(6px); opacity: 0.4; } to { transform: translateY(0); opacity: 1; } }
+    input, textarea, select {
+      width: 100%;
+      background: #07090E;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: var(--text);
+      padding: 8px 10px;
+      font-size: 0.88rem;
+      margin-bottom: 8px;
+    }
+    .pill { font-size: 0.72rem; padding: 2px 7px; border: 1px solid rgba(255,255,255,0.16); }
+    .pill.accepted { color: var(--ok); border-color: var(--ok); }
+    .pill.declined { color: var(--ghost); border-color: var(--ghost); }
+  </style>
+</head>
+<body>
+  <div class="shell" id="arenaShell">
+    <div class="top">
+      <div>
+        <h1 id="arenaTitle">NITK ARENA</h1>
+        <div class="meta" id="arenaMeta">Waiting for host pack</div>
+      </div>
+      <button class="btn" id="igToggle" onclick="toggleIgCard()">IG 4:5 Card</button>
+    </div>
+
+    <div class="controls-hide card">
+      <div class="meta" style="margin-bottom:6px;">Slot Unlock (4-digit PIN from Host)</div>
+      <div style="display:flex;gap:8px;">
+        <input id="slotPinInput" maxlength="4" placeholder="Enter your 4-digit PIN" style="margin:0;" />
+        <button class="btn" onclick="unlockSlot()">Unlock</button>
+      </div>
+      <div class="meta" id="unlockedSlotLabel" style="margin-top:6px;color:var(--ok);"></div>
+    </div>
+
+    <div class="tabs controls-hide">
+      <button class="btn active" onclick="switchMode('solo', this)">Solo / Rivalry</button>
+      <button class="btn" onclick="switchMode('faction', this)">Faction War</button>
+      <button class="btn" onclick="switchMode('squad', this)">Squad Draft</button>
+    </div>
+
+    <!-- Mode 1: Solo & Rivalry -->
+    <div id="mode-solo" class="section active">
+      <div id="leaderboardBox"></div>
+      <div class="meta" style="margin:12px 0 6px;">1v1 Callouts</div>
+      <div id="rivalriesBox"></div>
+      <div class="controls-hide card" style="margin-top:8px;">
+        <div class="meta" style="margin-bottom:6px;">Crowd-Voted High Stakes (Earliest Tie-Breaker)</div>
+        <input id="stakeInput" placeholder="Propose a stake (e.g., Wing chai run)" />
+        <button class="btn" onclick="addStake()">Submit Stake</button>
+        <div id="stakesBox" style="margin-top:8px;"></div>
+      </div>
+    </div>
+
+    <!-- Mode 2: Faction vs. Faction (No Shuffling) -->
+    <div id="mode-faction" class="section">
+      <div class="grid-2" id="factionBox"></div>
+    </div>
+
+    <!-- Mode 3: Squad Draft -->
+    <div id="mode-squad" class="section">
+      <div class="controls-hide" style="margin-bottom:10px;display:flex;gap:8px;">
+        <button class="btn" style="flex:1;" onclick="runFormTeamsReveal()">Form Teams</button>
+      </div>
+      <div class="grid-2" id="squadBox"></div>
+    </div>
+
+    <div class="controls-hide card" style="margin-top:14px;">
+      <div class="meta" style="margin-bottom:6px;">Load Host Pack JSON</div>
+      <textarea id="packInput" rows="2" placeholder='Paste finalized Arena pack exported from index.html'></textarea>
+      <button class="btn" onclick="loadPackFromBox()">Apply Pack</button>
+    </div>
+  </div>
+
+  <script src="arena-sync.js"></script>
+  <script>
+    const PACK_KEY = "nitk_arena_public_pack_v1";
+    const RANKS = ["Rookie", "Grinder", "Menace", "Aura", "Icon"];
+
+    const defaultPack = {
+      title: "NITK WING SPRINT",
+      mode: "solo",
+      durationDays: 30,
+      startDate: "2027-02-01",
+      checkpoint: "[M1 • LIVE]",
+      slotLookup: {}, // Optional public PIN->displayName only if host enables; empty by default
+      leaderboard: [
+        { name: "Player 01", xp: 420, streak: 9, tag: "[M1 • LIVE]", ghost: false, pickVotes: 4 },
+        { name: "Player 02", xp: 310, streak: 6, tag: "[M1 • LIVE]", ghost: false, pickVotes: 3 },
+        { name: "Player 03", xp: 90, streak: 0, tag: "[OLD • M1]", ghost: true, pickVotes: 1 }
+      ],
+      rivalries: [
+        { challenger: "Player 01", target: "Player 02", status: "ACCEPTED", stake: "Canteen cold coffee" }
+      ],
+      stakes: [
+        { id: "s1", text: "Last place changes IG DP for 48h", votes: 5, earliestTs: 1735689600000 }
+      ],
+      factions: {
+        sideAName: "Hostel Block A",
+        sideBName: "Hostel Block B",
+        sideA: ["Player 01", "Player 04", "Player 05"],
+        sideB: ["Player 02", "Player 03", "Player 06"]
+      },
+      // Finalized squads only (no pinned flags or rigging logic).
+      squads: [
+        ["Player 01", "Player 07", "Player 13"],
+        ["Player 02", "Player 08", "Player 14"],
+        ["Player 03", "Player 09", "Player 15"],
+        ["Player 04", "Player 10", "Player 16"],
+        ["Player 05", "Player 11", "Player 17"],
+        ["Player 06", "Player 12", "Player 18"]
+      ]
+    };
+
+    let pack = JSON.parse(localStorage.getItem(PACK_KEY) || "null") || structuredClone(defaultPack);
+    let unlockedName = "";
+
+    function rankFor(player) {
+      if (player.ghost) return "Ghost";
+      const idx = Math.min(RANKS.length - 1, Math.floor((player.xp || 0) / 150));
+      return RANKS[idx];
+    }
+
+    function savePack() {
+      localStorage.setItem(PACK_KEY, JSON.stringify(pack));
+      renderAll();
+    }
+
+    function toggleIgCard() {
+      const shell = document.getElementById("arenaShell");
+      shell.classList.toggle("ig-card");
+      document.getElementById("igToggle").classList.toggle("active");
+    }
+
+    function switchMode(mode, btn) {
+      pack.mode = mode;
+      document.querySelectorAll(".section").forEach(s => s.classList.remove("active"));
+      document.querySelectorAll(".tabs .btn").forEach(b => b.classList.remove("active"));
+      document.getElementById("mode-" + mode).classList.add("active");
+      if (btn) btn.classList.add("active");
+      savePack();
+    }
+
+    function unlockSlot() {
+      const pin = document.getElementById("slotPinInput").value.trim();
+      const map = pack.slotLookup || {};
+      if (!map[pin]) {
+        document.getElementById("unlockedSlotLabel").textContent = "PIN not found in active lobby.";
+        return;
+      }
+      unlockedName = map[pin];
+      document.getElementById("unlockedSlotLabel").textContent = `Verified slot: ${unlockedName}`;
+    }
+
+    function addStake() {
+      const text = document.getElementById("stakeInput").value.trim();
+      if (!text) return;
+      pack.stakes.push({ id: "s" + Date.now(), text, votes: 1, earliestTs: Date.now() });
+      document.getElementById("stakeInput").value = "";
+      savePack();
+    }
+
+    function voteStake(id) {
+      const item = pack.stakes.find(s => s.id === id);
+      if (!item) return;
+      item.votes += 1;
+      savePack();
+    }
+
+    function votePick(name) {
+      const p = pack.leaderboard.find(x => x.name === name);
+      if (!p) return;
+      p.pickVotes = (p.pickVotes || 0) + 1;
+      savePack();
+    }
+
+    function renderAll() {
+      document.getElementById("arenaTitle").textContent = pack.title || "NITK ARENA";
+      document.getElementById("arenaMeta").textContent =
+        `${pack.durationDays || 30}d • Start ${pack.startDate || "TBD"} • ${pack.checkpoint || "[PENDING]"}`;
+
+      // Leaderboard + Spectator Picks
+      const sorted = [...(pack.leaderboard || [])].sort((a, b) => (b.xp || 0) - (a.xp || 0));
+      document.getElementById("leaderboardBox").innerHTML = sorted.map((p, i) => `
+        <div class="card">
+          <div class="row">
+            <div><span class="num">#${i + 1}</span> <strong>${p.name}</strong> <span class="rank ${p.ghost ? "ghost" : ""}">${rankFor(p)}</span></div>
+            <div class="num">${p.xp || 0} XP</div>
+          </div>
+          <div class="row" style="margin-top:6px;">
+            <span class="tag ${p.tag && p.tag.includes("LIVE") ? "live" : ""}">${p.tag || "[PENDING]"} • ${p.streak || 0}d</span>
+            <button class="btn controls-hide" style="padding:3px 7px;font-size:0.65rem;" onclick="votePick('${p.name.replace(/'/g, "\\'")}')">Pick (${p.pickVotes || 0})</button>
+          </div>
+        </div>
+      `).join("");
+
+      // Rivalries
+      document.getElementById("rivalriesBox").innerHTML = (pack.rivalries || []).map(r => `
+        <div class="card row">
+          <div><strong>${r.challenger}</strong> vs <strong>${r.target}</strong><div class="meta">${r.stake || ""}</div></div>
+          <span class="pill ${(r.status || "").toLowerCase()}">${r.status || "PENDING"}</span>
+        </div>
+      `).join("") || `<div class="meta">No active rivalries.</div>`;
+
+      // Crowd Stakes (highest votes; earliest timestamp breaks ties)
+      const stakesSorted = [...(pack.stakes || [])].sort((a, b) => (b.votes - a.votes) || (a.earliestTs - b.earliestTs));
+      document.getElementById("stakesBox").innerHTML = stakesSorted.map((s, i) => `
+        <div class="row" style="padding:4px 0;border-top:1px solid rgba(255,255,255,0.06);">
+          <span class="meta">${i === 0 ? "★ " : ""}${s.text}</span>
+          <button class="btn" style="padding:2px 7px;font-size:0.65rem;" onclick="voteStake('${s.id}')">+1 (${s.votes})</button>
+        </div>
+      `).join("");
+
+      // Factions (no shuffling)
+      const f = pack.factions || { sideAName: "Side A", sideBName: "Side B", sideA: [], sideB: [] };
+      document.getElementById("factionBox").innerHTML = `
+        <div class="squad-card"><div class="rank" style="margin-bottom:6px;">${f.sideAName}</div>${f.sideA.map(m => `<div class="meta">${m}</div>`).join("")}</div>
+        <div class="squad-card"><div class="rank" style="margin-bottom:6px;">${f.sideBName}</div>${f.sideB.map(m => `<div class="meta">${m}</div>`).join("")}</div>
+      `;
+
+      renderSquads(pack.squads || [], "");
+    }
+
+    function renderSquads(squads, cls) {
+      document.getElementById("squadBox").innerHTML = squads.map((members, idx) => `
+        <div class="squad-card ${cls}">
+          <div class="rank" style="margin-bottom:6px;">SQUAD 0${idx + 1}</div>
+          ${members.map(m => `<div class="member" style="font-size:0.88rem;padding:2px 0;">${m}</div>`).join("")}
+        </div>
+      `).join("");
+    }
+
+    // Lockdown -> Scramble -> Interleaved snap-in reveal (purely animates finalized squads)
+    function runFormTeamsReveal() {
+      const squads = pack.squads || [];
+      if (!squads.length) return;
+      renderSquads(squads, "lock-pulse");
+
+      const pool = squads.flat();
+      let ticks = 0;
+      const scrambleTimer = setInterval(() => {
+        ticks += 1;
+        const rotated = squads.map((g, i) => g.map((_, j) => pool[(i * 3 + j + ticks * 5) % pool.length]));
+        renderSquads(rotated, "scrambling");
+        if (ticks >= 12) {
+          clearInterval(scrambleTimer);
+          // Interleaved reveal order so any pinned pair does not drop together on Pick #1/#2
+          const cards = [...document.querySelectorAll("#squadBox .squad-card")];
+          const order = cards.map((_, i) => i).sort((a, b) => ((a * 37) % 11) - ((b * 37) % 11));
+          order.forEach((idx, step) => {
+            setTimeout(() => {
+              renderSquads(squads, "");
+              const target = document.querySelectorAll("#squadBox .squad-card")[idx];
+              if (target) target.classList.add("snapped");
+            }, step * 110);
+          });
+        }
+      }, 90);
+    }
+
+    function loadPackFromBox() {
+      try {
+        const parsed = JSON.parse(document.getElementById("packInput").value.trim());
+        pack = { ...structuredClone(defaultPack), ...parsed };
+        savePack();
+      } catch {
+        alert("Invalid JSON pack.");
+      }
+    }
+
+    renderAll();
+  </script>
+</body>
+</html>
