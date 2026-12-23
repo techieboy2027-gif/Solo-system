@@ -366,3 +366,32 @@
   </script>
 </body>
 </html>
+<div class="controls-hide card" style="margin-bottom:8px;">
+  <div class="meta" style="margin-bottom:6px;">Start 1v1 Duel</div>
+  <div class="grid-2">
+    <input id="duelChallenger" placeholder="Challenger name" style="margin:0;" />
+    <input id="duelTarget" placeholder="Opponent name" style="margin:0;" />
+  </div>
+  <div class="grid-2" style="margin-top:6px;">
+    <select id="duelStatus" style="margin:0;">
+      <option value="ACCEPTED">ACCEPTED</option>
+      <option value="DECLINED">DECLINED</option>
+      <option value="PENDING">PENDING</option>
+    </select>
+    <input id="duelStake" placeholder="Duel stake" style="margin:0;" />
+  </div>
+  <button class="btn" style="margin-top:6px;width:100%;" onclick="addDuel()">Post 1v1 Duel</button>
+</div>
+function addDuel() {
+  const challenger = document.getElementById("duelChallenger").value.trim();
+  const target = document.getElementById("duelTarget").value.trim();
+  const status = document.getElementById("duelStatus").value;
+  const stake = document.getElementById("duelStake").value.trim();
+  if (!challenger || !target) return;
+  pack.rivalries = pack.rivalries || [];
+  pack.rivalries.unshift({ challenger, target, status, stake });
+  document.getElementById("duelChallenger").value = "";
+  document.getElementById("duelTarget").value = "";
+  document.getElementById("duelStake").value = "";
+  savePack();
+}
